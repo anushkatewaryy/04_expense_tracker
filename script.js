@@ -5,7 +5,8 @@ document.addEventListener('DOMContentLoaded', () => {
    const expenseList = document.getElementById("expense-list")
    const totalAmountDisplay = document.getElementById("total")
 
-    let expenses = []
+    let expenses = JSON.parse(localStorage.getItem('expenses')) || []
+    renderExpenses()
     let totalAmount = calculateTotal()
 
     expenseForm.addEventListener('submit', (e) => {
@@ -21,16 +22,25 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             expenses.push(newExpense)
             saveExpensesToLocal()
-          
+            renderExpenses()
             updateTotal()
 
             //clear the input
-            expenseAmountInput = ""
-            expenseNameInput = ""
+            expenseAmountInput.value = ""
+            expenseNameInput.value = ""
         }
     })
 
-    
+    function renderExpenses() {
+        expenseList.innerHTML = ""
+        expenses.forEach(expense => {
+            const li = document.createElement('li')
+            li.innerHTML = `
+            ${expense.name} - $${expense.amount}
+            <button data-id = "${expense.id}"> Delete </button>`
+            expenseList.appendChild(li)
+        })
+    }
 
     function calculateTotal () {
         return expenses.reduce((sum ,  expense) => (sum + expense.amount) , 0)
